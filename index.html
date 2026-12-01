@@ -1,0 +1,1171 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-LKPD Perkalian Bilangan Bulat - Pendekatan CRT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library SheetJS untuk Ekspor Otomatis ke File Excel (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background 0.4s ease;
+        }
+        body.theme-default { background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #fef9c3 100%); }
+        body.theme-luti { background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 50%, #fef9c3 100%); }
+        body.theme-getuk { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #ffedd5 100%); }
+        body.theme-rendang { background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 45%, #fefce8 100%); }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .nav-active {
+            background: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="theme-default text-slate-800 antialiased min-h-screen pb-20">
+
+    <!-- HEADER DINAMIS -->
+    <header id="main-header" class="bg-gradient-to-r from-slate-900 via-sky-900 to-teal-800 text-white shadow-xl transition-all duration-500">
+        <div class="max-w-6xl mx-auto px-4 py-7 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+                <div>
+                    <div id="header-badge" class="inline-flex items-center gap-2 bg-white/15 border border-white/25 text-amber-200 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-2.5">
+                        <span>🧮</span> E-LKPD Interaktif Matematika Kelas VII
+                    </div>
+                    <h1 id="header-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        Perkalian Bilangan Bulat <span class="text-amber-300">Berbasis Budaya Nusantara</span>
+                    </h1>
+                    <p id="header-subtitle" class="mt-1.5 text-sky-100 text-xs sm:text-sm max-w-2xl">
+                        Pembelajaran Berdiferensiasi dengan Pendekatan <em>Culturally Responsive Teaching</em> (CRT)
+                    </p>
+                </div>
+
+                <!-- Visual Konteks Makanan Tradisional -->
+                <div id="header-visual" class="bg-white/15 p-3.5 rounded-2xl border border-white/25 backdrop-blur-sm flex items-center gap-3 float-anim shrink-0">
+                    <div class="text-3xl">🥐🍠🍛</div>
+                    <div class="text-xs">
+                        <div class="font-bold text-amber-300 text-sm">3 Konteks Makanan Tradisional</div>
+                        <div class="text-slate-100">Luti Gendang • Getuk • Rendang</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-5 relative z-20 space-y-6">
+
+        <!-- NAVIGASI UTAMA (4 LANGKAH TERSTRUKTUR) -->
+        <nav class="glass-card rounded-2xl p-2 shadow-lg grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="switchStep('tujuan')" id="tab-tujuan" class="nav-active py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                <span>🎯</span> <span>1. Tujuan &amp; Konsep</span>
+            </button>
+            <button onclick="switchStep('petunjuk')" id="tab-petunjuk" class="py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-2">
+                <span>🧭</span> <span>2. Cara Pengisian</span>
+            </button>
+            <button onclick="switchStep('lkpd')" id="tab-lkpd" class="py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition-all flex items-center justify-center gap-2">
+                <span>📝</span> <span>3. Kerjakan E-LKPD</span>
+            </button>
+            <button onclick="switchStep('guru')" id="tab-guru" class="py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center justify-center gap-2">
+                <span>📊</span> <span>4. Rekap &amp; Excel Guru</span>
+            </button>
+        </nav>
+
+        <!-- ============================================================== -->
+        <!-- STEP 1: TUJUAN PEMBELAJARAN & PENGANTAR KONSEP                 -->
+        <!-- ============================================================== -->
+        <section id="step-tujuan" class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+            <div class="border-b border-slate-200 pb-4 flex items-center justify-between flex-wrap gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Matematika SMP • Kelas VII</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Tujuan Pembelajaran &amp; Pengantar Konsep</h2>
+                </div>
+                <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1.5 rounded-xl">Pendekatan CRT &amp; Diferensiasi</span>
+            </div>
+
+            <!-- 3 Tujuan Pembelajaran -->
+            <div class="grid sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-sky-400 transition">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 font-extrabold flex items-center justify-center mb-3">TP 1</div>
+                    <h4 class="font-bold text-slate-800 mb-1">Makna Tanda Bilangan Bulat</h4>
+                    <p class="text-sm text-slate-600">Menjelaskan makna bilangan bulat positif (keuntungan/kenaikan) dan negatif (kerugian/penurunan) dalam situasi kontekstual.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 transition">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 font-extrabold flex items-center justify-center mb-3">TP 2</div>
+                    <h4 class="font-bold text-slate-800 mb-1">Aturan Tanda Perkalian</h4>
+                    <p class="text-sm text-slate-600">Menentukan hasil perkalian dua bilangan bulat dengan memperhatikan tanda bilangan melalui penjumlahan berulang dan pola bilangan.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-teal-400 transition">
+                    <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 font-extrabold flex items-center justify-center mb-3">TP 3</div>
+                    <h4 class="font-bold text-slate-800 mb-1">Pemecahan Masalah &amp; Strategi</h4>
+                    <p class="text-sm text-slate-600">Menyelesaikan masalah kontekstual usaha makanan tradisional (Luti Gendang, Getuk, Rendang) dan menjelaskan strategi penyelesaiannya.</p>
+                </div>
+            </div>
+
+            <!-- Pengantar Konsep Visual -->
+            <div class="bg-gradient-to-r from-sky-50 to-amber-50 border-l-4 border-sky-600 p-5 rounded-r-2xl space-y-3">
+                <h3 class="font-extrabold text-sky-950 text-sm uppercase tracking-wide flex items-center gap-2">
+                    <span>💡</span> Pengantar Konsep Perkalian Bilangan Bulat
+                </h3>
+                <p class="text-slate-700 text-sm leading-relaxed">
+                    Perkalian dapat dipahami sebagai <strong>penjumlahan berulang</strong>. Dalam konteks usaha makanan tradisional pada E-LKPD ini:
+                </p>
+                <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="bg-emerald-100/80 border border-emerald-300 text-emerald-950 p-3.5 rounded-xl flex items-center gap-3">
+                        <span class="text-xl font-extrabold bg-emerald-600 text-white w-8 h-8 rounded-lg flex items-center justify-center shrink-0">+</span>
+                        <div><strong>Bilangan Positif (+):</strong> Menyatakan <em>keuntungan</em> atau <em>kenaikan</em> hasil usaha per hari.</div>
+                    </div>
+                    <div class="bg-rose-100/80 border border-rose-300 text-rose-950 p-3.5 rounded-xl flex items-center gap-3">
+                        <span class="text-xl font-extrabold bg-rose-600 text-white w-8 h-8 rounded-lg flex items-center justify-center shrink-0">−</span>
+                        <div><strong>Bilangan Negatif (−):</strong> Menyatakan <em>kerugian</em> atau <em>penurunan</em> hasil usaha per hari.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Pola Aturan Tanda -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5">
+                <h4 class="font-bold text-amber-300 text-xs uppercase tracking-wider mb-3">📌 Ringkasan Aturan Tanda Perkalian Bilangan Bulat</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs sm:text-sm">
+                    <div class="bg-slate-800 p-3 rounded-xl border border-emerald-500/30">
+                        <div class="font-mono font-extrabold text-emerald-400 text-base">(+) × (+) = (+)</div>
+                        <div class="text-slate-300 text-xs mt-1">Tanda sama → Positif</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl border border-rose-500/30">
+                        <div class="font-mono font-extrabold text-rose-400 text-base">(+) × (−) = (−)</div>
+                        <div class="text-slate-300 text-xs mt-1">Tanda beda → Negatif</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl border border-rose-500/30">
+                        <div class="font-mono font-extrabold text-rose-400 text-base">(−) × (+) = (−)</div>
+                        <div class="text-slate-300 text-xs mt-1">Tanda beda → Negatif</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl border border-emerald-500/30">
+                        <div class="font-mono font-extrabold text-emerald-400 text-base">(−) × (−) = (+)</div>
+                        <div class="text-slate-300 text-xs mt-1">Tanda sama → Positif</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="switchStep('petunjuk')" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-6 rounded-xl shadow-md transition flex items-center gap-2">
+                    Lanjut ke Cara Pengisian <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- STEP 2: CARA PENGISIAN E-LKPD                                  -->
+        <!-- ============================================================== -->
+        <section id="step-petunjuk" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Petunjuk Pengerjaan Siswa</span>
+                <h2 class="text-2xl font-extrabold text-slate-900">Cara Mengisi E-LKPD</h2>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div class="flex items-start gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="w-9 h-9 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center shrink-0">1</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Pilih Konteks E-LKPD (1, 2, atau 3)</h4>
+                        <p class="text-sm text-slate-600">Pilih E-LKPD sesuai pembagian kelompok: <strong>E-LKPD 1 (Luti Gendang)</strong>, <strong>E-LKPD 2 (Getuk)</strong>, atau <strong>E-LKPD 3 (Rendang)</strong>.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="w-9 h-9 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center shrink-0">2</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Pilih Jalur Aktivitas Berdiferensiasi</h4>
+                        <p class="text-sm text-slate-600">Pilih jalur sesuai hasil pemetaan kesiapan belajar dari guru: <strong>Kegiatan 1 (Bertahap)</strong>, <strong>Kegiatan 2 (Berkembang)</strong>, atau <strong>Kegiatan 3 (Tantangan)</strong>.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="w-9 h-9 rounded-full bg-rose-600 text-white font-bold flex items-center justify-center shrink-0">3</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Tuliskan Langkah, Refleksi &amp; Kesimpulan</h4>
+                        <p class="text-sm text-slate-600">Bacalah cerita dengan teliti, tuliskan model perkalian beserta langkahnya, lalu lengkapi bagian <strong>Refleksi</strong> dan <strong>Kesimpulan</strong>.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+                    <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0">4</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Periksa &amp; Rekam Otomatis ke Excel Guru</h4>
+                        <p class="text-sm text-slate-600">Klik tombol <strong>"Periksa &amp; Rekam ke Excel Guru"</strong> untuk melihat umpan balik otomatis serta menyimpan hasil ke tabel rekap Excel.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                <span class="text-2xl">📝</span>
+                <div class="text-sm text-amber-950">
+                    <strong>Tips Penulisan Jawaban:</strong> Gunakan tanda negatif <code class="bg-amber-200/80 px-1.5 py-0.5 rounded font-bold">-</code> untuk kerugian/penurunan (contoh: <code class="bg-white px-1.5 py-0.5 rounded border">-8000</code> atau <code class="bg-white px-1.5 py-0.5 rounded border">-12</code>). Untuk soal uraian/alasan, jelaskan dengan kalimatmu sendiri secara jelas!
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchStep('tujuan')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-5 rounded-xl transition">
+                    ← Kembali
+                </button>
+                <button onclick="switchStep('lkpd')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition flex items-center gap-2">
+                    Mulai Pilih E-LKPD <span>🚀</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- STEP 3: PILIHAN E-LKPD 1, 2, 3 & LEMBAR KERJA INTERAKTIF       -->
+        <!-- ============================================================== -->
+        <section id="step-lkpd" class="hidden space-y-6">
+
+            <!-- PEMILIH E-LKPD (1, 2, 3) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Langkah A • Pilih Konteks Makanan Tradisional</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">Pilih E-LKPD (1, 2, atau 3)</h3>
+                    </div>
+                    <span id="active-lkpd-badge" class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">Aktif: E-LKPD 1 (Luti Gendang)</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <!-- E-LKPD 1: Luti Gendang -->
+                    <button onclick="selectContext('luti')" id="ctx-luti" class="ctx-btn p-4 rounded-2xl border-2 border-sky-600 bg-sky-50 text-left transition flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-600 text-white text-2xl flex items-center justify-center shrink-0 shadow">🥐</div>
+                        <div>
+                            <div class="text-xs font-bold text-sky-700 uppercase">E-LKPD 1 • Melayu Kepri</div>
+                            <div class="font-extrabold text-slate-900 text-base">Luti Gendang</div>
+                            <div class="text-xs text-slate-600">Usaha Rumahan Kep. Riau</div>
+                        </div>
+                    </button>
+
+                    <!-- E-LKPD 2: Getuk -->
+                    <button onclick="selectContext('getuk')" id="ctx-getuk" class="ctx-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-500 text-left transition flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-700 text-white text-2xl flex items-center justify-center shrink-0 shadow">🍠</div>
+                        <div>
+                            <div class="text-xs font-bold text-amber-700 uppercase">E-LKPD 2 • Budaya Jawa</div>
+                            <div class="font-extrabold text-slate-900 text-base">Getuk</div>
+                            <div class="text-xs text-slate-600">Usaha Keluarga Jawa</div>
+                        </div>
+                    </button>
+
+                    <!-- E-LKPD 3: Rendang -->
+                    <button onclick="selectContext('rendang')" id="ctx-rendang" class="ctx-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-red-500 text-left transition flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-red-700 text-yellow-300 text-2xl flex items-center justify-center shrink-0 shadow">🍛</div>
+                        <div>
+                            <div class="text-xs font-bold text-red-700 uppercase">E-LKPD 3 • Minangkabau</div>
+                            <div class="font-extrabold text-slate-900 text-base">Rendang</div>
+                            <div class="text-xs text-slate-600">Usaha Keluarga Minang</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- IDENTITAS & JALUR AKTIVITAS BERDIFERENSIASI -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg space-y-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Langkah B • Identitas &amp; Jalur Aktivitas</span>
+                    <h3 class="text-lg font-extrabold text-slate-900">Identitas Peserta Didik &amp; Jalur Kegiatan</h3>
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa / Kelompok <span class="text-rose-500">*</span></label>
+                        <input type="text" id="nama-siswa" placeholder="Contoh: Aisyah / Kelompok 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kelas / Kelompok <span class="text-rose-500">*</span></label>
+                        <input type="text" id="kelas-siswa" value="VII - A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Pengerjaan</label>
+                        <input type="date" id="tanggal-siswa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- 3 Jalur Aktivitas Sesuai Panduan Guru -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                    <button onclick="selectLevel('rendah')" id="lvl-rendah" class="lvl-btn p-3.5 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm">🌱 Kegiatan 1: Bertahap</span>
+                            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded font-bold">Perlu Bimbingan</span>
+                        </div>
+                        <p class="text-xs opacity-85 mt-1">Soal dasar, angka sederhana &amp; petunjuk bertahap</p>
+                    </button>
+
+                    <button onclick="selectLevel('sedang')" id="lvl-sedang" class="lvl-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-400 text-slate-800 text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm">🌿 Kegiatan 2: Berkembang</span>
+                            <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold">Sedang</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Masalah kontekstual, dua langkah &amp; menjelaskan proses</p>
+                    </button>
+
+                    <button onclick="selectLevel('tinggi')" id="lvl-tinggi" class="lvl-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-400 text-slate-800 text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold text-sm">🌳 Kegiatan 3: Tantangan</span>
+                            <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold">Tinggi</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Analisis pola tanda, evaluasi pendapat &amp; menyusun soal</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- AREA KEGIATAN PEMBELAJARAN BERDIFERENSIASI -->
+            <div id="dynamic-worksheet" class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+                <!-- Situasi Cerita -->
+                <div id="stimulus-box" class="rounded-2xl p-5 text-white flex flex-col md:flex-row items-center justify-between gap-5 shadow-md">
+                    <!-- Diisi JS -->
+                </div>
+
+                <!-- Pertanyaan Kegiatan -->
+                <div id="questions-container" class="space-y-4">
+                    <!-- Diisi JS -->
+                </div>
+            </div>
+
+            <!-- BAGIAN E & F: REFLEKSI & KESIMPULAN -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+                <div class="border-b border-slate-200 pb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Bagian E &amp; F • Metakognisi</span>
+                    <h3 class="text-xl font-extrabold text-slate-900">Refleksi &amp; Kesimpulan</h3>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Hal baru apa yang kamu pahami tentang perkalian bilangan bulat?</label>
+                        <textarea id="ref-1" rows="2" placeholder="Tuliskan pemahaman barumu..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">2. Kegiatan mana yang paling mudah atau menantang bagimu? Jelaskan.</label>
+                        <textarea id="ref-2" rows="2" placeholder="Ceritakan pengalaman belajarmu..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">3. Apakah konteks makanan tradisional membantumu memahami soal? Mengapa?</label>
+                    <input type="text" id="ref-3" placeholder="Ya/Tidak, karena..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+
+                <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-2xl">
+                    <label class="block text-xs sm:text-sm font-extrabold text-indigo-950 mb-1.5">✍️ Kesimpulan: Tuliskan aturan tanda pada perkalian bilangan bulat dengan bahasamu sendiri! <span class="text-rose-600">*</span></label>
+                    <textarea id="kesimpulan-siswa" rows="2" placeholder="Contoh: Perkalian dua bilangan bertanda sama menghasilkan positif, sedangkan jika tandanya berbeda menghasilkan negatif..." class="w-full p-3 rounded-xl border border-indigo-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                </div>
+            </div>
+
+            <!-- HASIL EVALUASI & REKAM -->
+            <div id="result-box" class="hidden glass-card rounded-3xl p-6 border-2 border-emerald-500 shadow-xl">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase text-emerald-700">✔ Jawaban Terevaluasi &amp; Tersimpan ke Rekap Guru</span>
+                        <h4 id="score-title" class="text-2xl font-extrabold text-slate-900">Skor Evaluasi Otomatis: 0 / 100</h4>
+                        <p id="score-desc" class="text-sm text-slate-600 mt-1"></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchStep('guru')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>📊</span> Lihat di Rekap Excel
+                        </button>
+                        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🖨️</span> Cetak PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOMBOL AKSI -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="switchStep('petunjuk')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-5 rounded-xl transition">
+                    ← Cara Pengisian
+                </button>
+                <div class="flex gap-3">
+                    <button onclick="resetWorksheet()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-3 px-5 rounded-xl transition">
+                        Reset
+                    </button>
+                    <button onclick="evaluateAndSave()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold py-3 px-7 rounded-xl shadow-lg transition flex items-center gap-2">
+                        <span>💾</span> Periksa &amp; Rekam ke Excel Guru
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- STEP 4: DASHBOARD REKAP GURU & EKSPOR EXCEL (.XLSX)            -->
+        <!-- ============================================================== -->
+        <section id="step-guru" class="hidden glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+            <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Panel Rekaman Hasil Belajar</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Rekap Jawaban &amp; Ekspor Excel (.xlsx)</h2>
+                    <p class="text-xs text-slate-500 mt-1">Semua hasil pengerjaan E-LKPD 1, 2, dan 3 otomatis terekam dan dapat diunduh sebagai file Excel.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-5 rounded-xl shadow-md transition flex items-center gap-2 text-sm">
+                        <span>📥</span> Download Excel (.xlsx)
+                    </button>
+                    <button onclick="toggleWebhookModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl transition text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>☁️</span> Sinkron Google Sheets
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Konfigurasi Google Sheets -->
+            <div id="webhook-panel" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-3">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h4 class="font-bold text-sky-950 text-sm">Koneksi Otomatis ke Google Sheets (Lintas HP Siswa)</h4>
+                        <p class="text-xs text-sky-800 mt-0.5">Masukkan URL Web App Google Apps Script agar jawaban dari masing-masing HP siswa otomatis terkumpul ke Google Sheet / Excel online.</p>
+                    </div>
+                    <button onclick="toggleWebhookModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Tutup ✕</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="gsheet-url" placeholder="https://script.google.com/macros/s/..../exec" class="flex-1 px-3.5 py-2 rounded-xl border border-sky-300 text-xs font-mono bg-white">
+                    <button onclick="saveWebhookUrl()" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-4 py-2 rounded-xl text-xs">Simpan URL</button>
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500 font-bold">Total Kiriman</span>
+                    <div id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500 font-bold">Rata-rata Skor</span>
+                    <div id="stat-avg" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500 font-bold">Tuntas (≥ 75)</span>
+                    <div id="stat-pass" class="text-2xl font-extrabold text-sky-600 mt-1">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs text-slate-500 font-bold">Konteks Aktif</span>
+                    <div id="stat-ctx" class="text-base font-extrabold text-amber-600 mt-2">3 Budaya</div>
+                </div>
+            </div>
+
+            <!-- Tabel Rekap -->
+            <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200 shadow-sm">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="p-3.5 font-bold">No</th>
+                            <th class="p-3.5 font-bold">Tanggal</th>
+                            <th class="p-3.5 font-bold">Nama &amp; Kelas</th>
+                            <th class="p-3.5 font-bold">Konteks E-LKPD</th>
+                            <th class="p-3.5 font-bold">Jalur Aktivitas</th>
+                            <th class="p-3.5 font-bold">Ringkasan Jawaban</th>
+                            <th class="p-3.5 font-bold">Kesimpulan Siswa</th>
+                            <th class="p-3.5 font-bold text-center">Skor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rekap-tbody" class="divide-y divide-slate-200">
+                        <tr>
+                            <td colspan="8" class="p-8 text-center text-slate-400">
+                                Belum ada data jawaban yang direkam. Silakan kerjakan E-LKPD dan klik <strong>"Periksa &amp; Rekam ke Excel Guru"</strong>.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="switchStep('lkpd')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-5 rounded-xl text-sm transition">
+                    ← Kembali ke E-LKPD
+                </button>
+                <button onclick="clearRekapData()" class="text-xs font-bold text-rose-600 hover:text-rose-800 underline">
+                    Hapus Semua Data Rekap Lokal
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TOAST NOTIFIKASI -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-semibold transform translate-y-24 opacity-0 transition-all duration-300 z-50"></div>
+
+    <script>
+        // =========================================================================
+        // DATA LENGKAP E-LKPD 1, 2, 3 (LUTI GENDANG, GETUK, RENDANG) & 3 TINGKAT
+        // =========================================================================
+        const LKPD_DATA = {
+            luti: {
+                code: 'E-LKPD 1',
+                name: 'Melayu Kepulauan Riau',
+                shortName: 'Luti Gendang',
+                themeClass: 'theme-luti',
+                headerGradient: 'from-sky-800 via-teal-700 to-cyan-700',
+                stimulusGradient: 'from-sky-900 to-teal-800',
+                emoji: '🥐',
+                story: 'Sebuah usaha rumahan membuat dan menjual <strong>Luti Gendang</strong> khas Kepulauan Riau. Dalam cerita berikut, <strong>keuntungan atau kenaikan</strong> hasil usaha dinyatakan dengan <strong>bilangan positif (+)</strong>, sedangkan <strong>kerugian atau penurunan</strong> hasil usaha dinyatakan dengan <strong>bilangan negatif (−)</strong>. Anggap nilai per hari tetap sesuai informasi pada soal.',
+                levels: {
+                    rendah: {
+                        label: 'Kegiatan 1 – Bertahap (Perlu Bimbingan)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'pair',
+                                label: '1. Penjual Luti Gendang memperoleh keuntungan Rp5.000 setiap hari. Jika keuntungan yang sama diperoleh selama 3 hari, tuliskan perkalian berulang/model perkalian dan hitung total keuntungannya!',
+                                subLabels: ['Model Perkalian (contoh: 3 × 5000)', 'Total Keuntungan (angka, contoh: 15000)'],
+                                ans: [['3x5000', '3*5000', '3x(+5000)', '5000+5000+5000'], ['15000', '+15000']],
+                                explain: '3 × (+5.000) = 5.000 + 5.000 + 5.000 = +15.000 (Untung Rp15.000).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'pair',
+                                label: '2. Usaha mengalami kerugian Rp4.000 setiap hari selama 2 hari. Tuliskan model perkalian bilangan bulat dan tentukan hasilnya!',
+                                subLabels: ['Model Perkalian (contoh: 2 × -4000)', 'Hasil Akhir (contoh: -8000)'],
+                                ans: [['2x-4000', '2*-4000', '2x(-4000)'], ['-8000']],
+                                explain: '2 × (−4.000) = −8.000 (Rugi Rp8.000).'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'triple_with_reason',
+                                label: '3. Hitung (+3) × (+2) dan (+3) × (−2). Apa perbedaan tanda hasilnya?',
+                                subLabels: ['Hasil (+3) × (+2)', 'Hasil (+3) × (−2)', 'Jelaskan perbedaan tanda hasilnya'],
+                                ans: [['6', '+6'], ['-6']],
+                                keywords: ['positif', 'negatif', 'beda', 'sama'],
+                                explain: '(+3) × (+2) = +6 (positif karena kedua bilangan bertanda sama) dan (+3) × (−2) = −6 (negatif karena kedua bilangan berbeda tanda).'
+                            }
+                        ]
+                    },
+                    sedang: {
+                        label: 'Kegiatan 2 – Berkembang (Sedang)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'pair',
+                                label: '1. Dalam 4 hari, usaha Luti Gendang memperoleh keuntungan Rp7.000 per hari. Berapa total keuntungan? Tunjukkan langkah perkaliannya!',
+                                subLabels: ['Langkah Perkalian', 'Total Keuntungan (angka)'],
+                                ans: [['4x7000', '4*7000', '4x(+7000)'], ['28000', '+28000']],
+                                explain: '4 × 7.000 = +28.000 (Total keuntungan Rp28.000).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'pair_reason',
+                                label: '2. Usaha mengalami kerugian Rp6.000 per hari selama 5 hari. Buat model perkalian dan jelaskan makna tanda negatif pada hasilnya!',
+                                subLabels: ['Model & Hasil (contoh: 5 × -6000 = -30000)', 'Makna tanda negatif pada hasil'],
+                                ans: ['5x-6000=-30000', '5x(-6000)=-30000', '-30000'],
+                                keywords: ['rugi', 'kerugian', 'turun', 'penurunan'],
+                                explain: '5 × (−6.000) = −30.000. Tanda negatif (−) bermakna usaha mengalami total kerugian sebesar Rp30.000.'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'triple_with_reason',
+                                label: '3. Hitung 4 × (−3) dan (−4) × 3. Bandingkan hasilnya dan jelaskan pola yang kamu temukan!',
+                                subLabels: ['Hasil 4 × (−3)', 'Hasil (−4) × 3', 'Perbandingan & Pola yang ditemukan'],
+                                ans: [['-12'], ['-12']],
+                                keywords: ['sama', 'negatif', 'beda', 'komutatif'],
+                                explain: '4 × (−3) = −12 dan (−4) × 3 = −12. Hasilnya sama-sama −12 karena perkalian dua bilangan berbeda tanda selalu menghasilkan bilangan negatif (berlaku sifat komutatif).'
+                            }
+                        ]
+                    },
+                    tinggi: {
+                        label: 'Kegiatan 3 – Tantangan (Tinggi)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'triple_with_reason',
+                                label: '1. Keuntungan usaha bertambah Rp8.000 setiap hari selama 6 hari. Pada periode lain, hasil usaha menurun Rp8.000 setiap hari selama 6 hari. Modelkan kedua situasi dengan perkalian dan bandingkan hasilnya!',
+                                subLabels: ['Model & Hasil Kenaikan', 'Model & Hasil Penurunan', 'Perbandingan kedua hasil'],
+                                ans: [['6x8000=48000', '6x(+8000)=+48000', '48000'], ['6x-8000=-48000', '6x(-8000)=-48000', '-48000']],
+                                keywords: ['berlawanan', 'positif', 'negatif', 'untung', 'rugi'],
+                                explain: 'Kenaikan: 6 × (+8.000) = +48.000; Penurunan: 6 × (−8.000) = −48.000. Nilainya sama besar (48.000) namun berlawanan tanda (+ untung, − rugi).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'textarea',
+                                label: '2. Seorang siswa berpendapat (−5) × (−4) = −20 karena dua bilangan negatif selalu menghasilkan negatif. Evaluasilah pendapat tersebut dengan pola perkalian!',
+                                keywords: ['salah', '20', '+20', 'positif'],
+                                explain: 'Pendapat siswa SALAH. Berdasarkan pola perkalian, (−5) × (−4) = +20. Perkalian dua bilangan bertanda sama (negatif × negatif) menghasilkan bilangan positif.'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'textarea',
+                                label: '3. Buat satu soal cerita tentang usaha Luti Gendang yang dapat dimodelkan dengan perkalian dua bilangan bulat berbeda tanda. Sertakan model, penyelesaian, dan alasan!',
+                                keywords: ['luti', 'gendang', '×', 'x', '='],
+                                explain: 'Soal terbuka: pastikan cerita memuat keuntungan/kerugian tetap selama beberapa hari, model perkalian berbeda tanda (misal 3 × (−5.000) = −15.000), serta penjelasan tanda negatif.'
+                            }
+                        ]
+                    }
+                }
+            },
+            getuk: {
+                code: 'E-LKPD 2',
+                name: 'Budaya Jawa',
+                shortName: 'Getuk',
+                themeClass: 'theme-getuk',
+                headerGradient: 'from-amber-900 via-orange-900 to-yellow-800',
+                stimulusGradient: 'from-amber-900 to-orange-800',
+                emoji: '🍠',
+                story: 'Sebuah usaha keluarga memproduksi dan menjual <strong>Getuk</strong> khas Jawa. Dalam cerita berikut, <strong>keuntungan atau kenaikan</strong> hasil usaha dinyatakan dengan <strong>bilangan positif (+)</strong>, sedangkan <strong>kerugian atau penurunan</strong> hasil usaha dinyatakan dengan <strong>bilangan negatif (−)</strong>. Gunakan informasi pada setiap soal.',
+                levels: {
+                    rendah: {
+                        label: 'Kegiatan 1 – Bertahap (Perlu Bimbingan)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'pair',
+                                label: '1. Penjual Getuk memperoleh keuntungan Rp6.000 setiap hari selama 2 hari. Tuliskan perkalian berulang/model perkalian dan hitung total keuntungan!',
+                                subLabels: ['Model Perkalian (contoh: 2 × 6000)', 'Total Keuntungan (angka)'],
+                                ans: [['2x6000', '2*6000', '2x(+6000)', '6000+6000'], ['12000', '+12000']],
+                                explain: '2 × (+6.000) = 6.000 + 6.000 = +12.000 (Untung Rp12.000).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'pair',
+                                label: '2. Usaha mengalami kerugian Rp3.000 setiap hari selama 4 hari. Nyatakan dengan perkalian bilangan bulat dan hitung hasilnya!',
+                                subLabels: ['Model Perkalian (contoh: 4 × -3000)', 'Hasil Akhir (contoh: -12000)'],
+                                ans: [['4x-3000', '4*-3000', '4x(-3000)'], ['-12000']],
+                                explain: '4 × (−3.000) = −12.000 (Rugi Rp12.000).'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'triple_with_reason',
+                                label: '3. Tentukan hasil (+4) × (+2) dan (+4) × (−2). Tuliskan perbedaan tanda hasilnya!',
+                                subLabels: ['Hasil (+4) × (+2)', 'Hasil (+4) × (−2)', 'Tuliskan perbedaan tanda hasilnya'],
+                                ans: [['8', '+8'], ['-8']],
+                                keywords: ['positif', 'negatif', 'beda', 'sama'],
+                                explain: '(+4) × (+2) = +8 (positif karena bertanda sama) dan (+4) × (−2) = −8 (negatif karena berbeda tanda).'
+                            }
+                        ]
+                    },
+                    sedang: {
+                        label: 'Kegiatan 2 – Berkembang (Sedang)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'pair',
+                                label: '1. Usaha Getuk memperoleh keuntungan Rp9.000 per hari selama 3 hari. Tentukan total keuntungan dengan perkalian!',
+                                subLabels: ['Model Perkalian', 'Total Keuntungan (angka)'],
+                                ans: [['3x9000', '3*9000', '3x(+9000)'], ['27000', '+27000']],
+                                explain: '3 × 9.000 = +27.000 (Untung Rp27.000).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'pair_reason',
+                                label: '2. Selama 4 hari, usaha mengalami kerugian Rp5.000 per hari. Buat model perkalian dan jelaskan arti hasilnya!',
+                                subLabels: ['Model & Hasil (contoh: 4 × -5000 = -20000)', 'Arti hasil tersebut'],
+                                ans: ['4x-5000=-20000', '4x(-5000)=-20000', '-20000'],
+                                keywords: ['rugi', 'kerugian', 'turun'],
+                                explain: '4 × (−5.000) = −20.000. Artinya usaha Getuk mengalami total kerugian Rp20.000 selama 4 hari.'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'triple_with_reason',
+                                label: '3. Hitung (−3) × 5 dan 3 × (−5). Bandingkan hasilnya. Mengapa nilainya sama?',
+                                subLabels: ['Hasil (−3) × 5', 'Hasil 3 × (−5)', 'Mengapa nilainya sama?'],
+                                ans: [['-15'], ['-15']],
+                                keywords: ['sama', 'komutatif', 'negatif', 'beda'],
+                                explain: '(−3) × 5 = −15 dan 3 × (−5) = −15. Nilainya sama karena berlaku sifat komutatif perkalian dan keduanya perkalian bilangan berbeda tanda.'
+                            }
+                        ]
+                    },
+                    tinggi: {
+                        label: 'Kegiatan 3 – Tantangan (Tinggi)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'triple_with_reason',
+                                label: '1. Hasil usaha Getuk meningkat Rp7.000 setiap hari selama 5 hari. Pada kondisi lain, hasil usaha menurun Rp7.000 setiap hari selama 5 hari. Buat kedua model perkalian dan tafsirkan hasilnya!',
+                                subLabels: ['Model & Hasil Meningkat', 'Model & Hasil Menurun', 'Tafsiran kedua hasil'],
+                                ans: [['5x7000=35000', '5x(+7000)=+35000', '35000'], ['5x-7000=-35000', '5x(-7000)=-35000', '-35000']],
+                                keywords: ['untung', 'rugi', 'naik', 'turun', 'berlawanan'],
+                                explain: 'Meningkat: 5 × (+7.000) = +35.000 (bertambah Rp35.000); Menurun: 5 × (−7.000) = −35.000 (berkurang Rp35.000).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'textarea',
+                                label: '2. Dina menyatakan (−6) × (−2) = 12, sedangkan Raka menyatakan hasilnya −12. Siapa yang benar? Jelaskan menggunakan pola perkalian!',
+                                keywords: ['dina', '12', '+12', 'positif'],
+                                explain: 'DINA yang benar. Berdasarkan pola perkalian, (−6) × (−2) = +12 karena perkalian dua bilangan bertanda sama (negatif × negatif) menghasilkan positif.'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'textarea',
+                                label: '3. Buat satu soal cerita tentang usaha Getuk yang melibatkan perkalian bilangan bulat. Usahakan soalmu menguji aturan tanda perkalian. Sertakan model dan penyelesaian!',
+                                keywords: ['getuk', '×', 'x', '='],
+                                explain: 'Soal terbuka: pastikan konteks usaha Getuk jelas, model perkalian tepat, dan hasil sesuai aturan tanda.'
+                            }
+                        ]
+                    }
+                }
+            },
+            rendang: {
+                code: 'E-LKPD 3',
+                name: 'Budaya Minangkabau',
+                shortName: 'Rendang',
+                themeClass: 'theme-rendang',
+                headerGradient: 'from-red-800 via-zinc-900 to-amber-700',
+                stimulusGradient: 'from-red-800 to-zinc-900',
+                emoji: '🍛',
+                story: 'Sebuah usaha keluarga memasak dan menjual <strong>Rendang</strong> khas Minangkabau. Dalam cerita berikut, <strong>keuntungan atau kenaikan</strong> hasil usaha dinyatakan dengan <strong>bilangan positif (+)</strong>, sedangkan <strong>kerugian atau penurunan</strong> hasil usaha dinyatakan dengan <strong>bilangan negatif (−)</strong>. Perhatikan makna setiap bilangan.',
+                levels: {
+                    rendah: {
+                        label: 'Kegiatan 1 – Bertahap (Perlu Bimbingan)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'pair',
+                                label: '1. Penjual Rendang memperoleh keuntungan Rp8.000 setiap hari selama 2 hari. Tuliskan model perkalian dan hitung total keuntungan!',
+                                subLabels: ['Model Perkalian (contoh: 2 × 8000)', 'Total Keuntungan (angka)'],
+                                ans: [['2x8000', '2*8000', '2x(+8000)', '8000+8000'], ['16000', '+16000']],
+                                explain: '2 × (+8.000) = +16.000 (Untung Rp16.000).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'pair',
+                                label: '2. Usaha mengalami kerugian Rp5.000 setiap hari selama 3 hari. Nyatakan dengan perkalian bilangan bulat dan tentukan hasilnya!',
+                                subLabels: ['Model Perkalian (contoh: 3 × -5000)', 'Hasil Akhir (contoh: -15000)'],
+                                ans: [['3x-5000', '3*-5000', '3x(-5000)'], ['-15000']],
+                                explain: '3 × (−5.000) = −15.000 (Rugi Rp15.000).'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'triple_with_reason',
+                                label: '3. Hitung (+3) × (−4) dan (−3) × (+4). Apakah hasilnya sama? Tuliskan kesimpulan!',
+                                subLabels: ['Hasil (+3) × (−4)', 'Hasil (−3) × (+4)', 'Kesimpulan perbandingan hasil'],
+                                ans: [['-12'], ['-12']],
+                                keywords: ['sama', 'negatif', 'beda'],
+                                explain: 'Kedua perkalian bernilai sama yaitu −12. Kesimpulan: perkalian dua bilangan berbeda tanda selalu menghasilkan bilangan negatif.'
+                            }
+                        ]
+                    },
+                    sedang: {
+                        label: 'Kegiatan 2 – Berkembang (Sedang)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'pair',
+                                label: '1. Usaha Rendang memperoleh keuntungan Rp12.000 per hari selama 4 hari. Tentukan total keuntungan dengan perkalian!',
+                                subLabels: ['Model Perkalian', 'Total Keuntungan (angka)'],
+                                ans: [['4x12000', '4*12000', '4x(+12000)'], ['48000', '+48000']],
+                                explain: '4 × 12.000 = +48.000 (Total keuntungan Rp48.000).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'pair_reason',
+                                label: '2. Usaha mengalami kerugian Rp7.000 per hari selama 3 hari. Buat model perkalian dan jelaskan makna hasilnya!',
+                                subLabels: ['Model & Hasil (contoh: 3 × -7000 = -21000)', 'Makna hasil tersebut'],
+                                ans: ['3x-7000=-21000', '3x(-7000)=-21000', '-21000'],
+                                keywords: ['rugi', 'kerugian', 'turun'],
+                                explain: '3 × (−7.000) = −21.000. Bermakna usaha Rendang mengalami total kerugian Rp21.000 selama 3 hari.'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'triple_with_reason',
+                                label: '3. Hitung (−4) × (−5) dan 4 × 5. Jelaskan hubungan kedua hasil dengan aturan tanda perkalian!',
+                                subLabels: ['Hasil (−4) × (−5)', 'Hasil 4 × 5', 'Hubungan dengan aturan tanda perkalian'],
+                                ans: [['20', '+20'], ['20', '+20']],
+                                keywords: ['sama', 'positif', '20'],
+                                explain: '(−4) × (−5) = +20 dan 4 × 5 = +20. Keduanya menghasilkan bilangan positif yang sama (+20) karena mengalikan dua bilangan bertanda sama.'
+                            }
+                        ]
+                    },
+                    tinggi: {
+                        label: 'Kegiatan 3 – Tantangan (Tinggi)',
+                        questions: [
+                            {
+                                id: 'q1',
+                                type: 'triple_with_reason',
+                                label: '1. Keuntungan usaha bertambah Rp10.000 setiap hari selama 4 hari. Pada periode berbeda, hasil usaha menurun Rp10.000 setiap hari selama 4 hari. Buat model perkalian dan jelaskan perbedaan hasilnya!',
+                                subLabels: ['Model & Hasil Bertambah', 'Model & Hasil Menurun', 'Perbedaan kedua hasil'],
+                                ans: [['4x10000=40000', '4x(+10000)=+40000', '40000'], ['4x-10000=-40000', '4x(-10000)=-40000', '-40000']],
+                                keywords: ['positif', 'negatif', 'untung', 'rugi', 'berlawanan'],
+                                explain: 'Bertambah: 4 × (+10.000) = +40.000; Menurun: 4 × (−10.000) = −40.000. Perbedaannya terletak pada tanda (+ berarti keuntungan bertambah, − berarti hasil menurun).'
+                            },
+                            {
+                                id: 'q2',
+                                type: 'textarea',
+                                label: '2. Seorang pedagang menyatakan bahwa perkalian dua bilangan negatif selalu menghasilkan bilangan negatif. Uji pernyataan itu menggunakan (−3) × (−4), lalu jelaskan alasanmu!',
+                                keywords: ['salah', '12', '+12', 'positif'],
+                                explain: 'Pernyataan pedagang SALAH. Hasil dari (−3) × (−4) = +12 (bilangan positif), karena perkalian dua bilangan bertanda sama selalu menghasilkan positif.'
+                            },
+                            {
+                                id: 'q3',
+                                type: 'textarea',
+                                label: '3. Susun satu soal cerita terkait usaha Rendang yang menggunakan perkalian bilangan bulat. Tuliskan model matematika, penyelesaian, dan interpretasi hasilnya!',
+                                keywords: ['rendang', '×', 'x', '='],
+                                explain: 'Soal terbuka: pastikan soal memuat konteks usaha Rendang, model perkalian bilangan bulat, perhitungan benar, dan interpretasi makna tanda.'
+                            }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // STATE APLIKASI
+        let currentContext = 'luti';
+        let currentLevel = 'rendah';
+        let rekapRecords = JSON.parse(localStorage.getItem('elkpd_bulat_rekap') || '[]');
+
+        window.onload = function () {
+            document.getElementById('tanggal-siswa').valueAsDate = new Date();
+            const savedUrl = localStorage.getItem('elkpd_bulat_gsheet_url');
+            if (savedUrl) document.getElementById('gsheet-url').value = savedUrl;
+            renderWorksheet();
+            renderRekapTable();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3500);
+        }
+
+        function switchStep(step) {
+            ['tujuan', 'petunjuk', 'lkpd', 'guru'].forEach(s => {
+                document.getElementById('step-' + s).classList.add('hidden');
+                const tab = document.getElementById('tab-' + s);
+                tab.classList.remove('nav-active');
+                if (s !== 'guru') tab.classList.add('text-slate-600');
+            });
+
+            document.getElementById('step-' + step).classList.remove('hidden');
+            const activeTab = document.getElementById('tab-' + step);
+            activeTab.classList.add('nav-active');
+            activeTab.classList.remove('text-slate-600');
+
+            if (step === 'guru') renderRekapTable();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectContext(ctx) {
+            currentContext = ctx;
+            const data = LKPD_DATA[ctx];
+
+            document.body.className = `${data.themeClass} text-slate-800 antialiased min-h-screen pb-20`;
+            const header = document.getElementById('main-header');
+            header.className = `bg-gradient-to-r ${data.headerGradient} text-white shadow-xl transition-all duration-500`;
+            document.getElementById('header-badge').innerHTML = `<span>${data.emoji}</span> ${data.code} • Konteks ${data.name}`;
+            document.getElementById('header-title').innerHTML = `Perkalian Bilangan Bulat: <span class="text-amber-300">${data.shortName}</span>`;
+            document.getElementById('header-visual').innerHTML = `
+                <div class="text-3xl">${data.emoji}</div>
+                <div class="text-xs">
+                    <div class="font-bold text-amber-300 text-sm">Konteks: ${data.shortName}</div>
+                    <div class="text-slate-100">${data.name}</div>
+                </div>
+            `;
+
+            document.querySelectorAll('.ctx-btn').forEach(btn => {
+                btn.className = 'ctx-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-400 text-left transition flex items-center gap-3.5';
+            });
+            const activeBtn = document.getElementById('ctx-' + ctx);
+            if (ctx === 'luti') activeBtn.className = 'ctx-btn p-4 rounded-2xl border-2 border-sky-600 bg-sky-50 text-left transition flex items-center gap-3.5';
+            if (ctx === 'getuk') activeBtn.className = 'ctx-btn p-4 rounded-2xl border-2 border-amber-600 bg-amber-50 text-left transition flex items-center gap-3.5';
+            if (ctx === 'rendang') activeBtn.className = 'ctx-btn p-4 rounded-2xl border-2 border-red-600 bg-red-50 text-left transition flex items-center gap-3.5';
+
+            document.getElementById('active-lkpd-badge').textContent = `Aktif: ${data.code} (${data.shortName})`;
+            document.getElementById('result-box').classList.add('hidden');
+            renderWorksheet();
+        }
+
+        function selectLevel(lvl) {
+            currentLevel = lvl;
+            document.querySelectorAll('.lvl-btn').forEach(btn => {
+                btn.className = 'lvl-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-400 text-slate-800 text-left transition';
+                btn.querySelector('p').className = 'text-xs text-slate-500 mt-1';
+            });
+            const active = document.getElementById('lvl-' + lvl);
+            active.className = 'lvl-btn p-3.5 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white text-left transition';
+            active.querySelector('p').className = 'text-xs opacity-85 mt-1';
+
+            document.getElementById('result-box').classList.add('hidden');
+            renderWorksheet();
+        }
+
+        function renderWorksheet() {
+            const ctxData = LKPD_DATA[currentContext];
+            const lvlData = ctxData.levels[currentLevel];
+
+            document.getElementById('stimulus-box').className = `bg-gradient-to-r ${ctxData.stimulusGradient} rounded-2xl p-5 text-white flex flex-col md:flex-row items-center justify-between gap-5 shadow-md`;
+            document.getElementById('stimulus-box').innerHTML = `
+                <div class="flex-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300">${ctxData.code} • ${lvlData.label}</span>
+                    <h4 class="text-lg sm:text-xl font-bold mt-1">Situasi Usaha ${ctxData.shortName} (${ctxData.name})</h4>
+                    <p class="text-sm text-slate-100 mt-2 leading-relaxed">${ctxData.story}</p>
+                </div>
+                <div class="bg-white/10 p-4 rounded-2xl border border-white/20 text-center shrink-0">
+                    <div class="text-3xl mb-1">${ctxData.emoji}</div>
+                    <div class="text-xs font-bold text-emerald-300">(+) Untung / Naik</div>
+                    <div class="text-xs font-bold text-rose-300">(−) Rugi / Turun</div>
+                </div>
+            `;
+
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            lvlData.questions.forEach(q => {
+                let inputHtml = '';
+
+                if (q.type === 'pair') {
+                    inputHtml = `
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <span class="text-xs font-bold text-slate-500">${q.subLabels[0]}</span>
+                                <input type="text" id="ans_${q.id}_0" placeholder="Tuliskan model..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm">
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-500">${q.subLabels[1]}</span>
+                                <input type="text" id="ans_${q.id}_1" placeholder="Tuliskan hasil..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm">
+                            </div>
+                        </div>`;
+                } else if (q.type === 'pair_reason') {
+                    inputHtml = `
+                        <div class="space-y-3">
+                            <div>
+                                <span class="text-xs font-bold text-slate-500">${q.subLabels[0]}</span>
+                                <input type="text" id="ans_${q.id}_0" placeholder="Tuliskan model dan hasil..." class="w-full sm:w-2/3 mt-1 px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm">
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-500">${q.subLabels[1]}</span>
+                                <textarea id="ans_${q.id}_1" rows="2" placeholder="Jelaskan makna tanda negatifnya..." class="w-full mt-1 p-3 rounded-xl border border-slate-300 text-sm"></textarea>
+                            </div>
+                        </div>`;
+                } else if (q.type === 'triple_with_reason') {
+                    inputHtml = `
+                        <div class="space-y-3">
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-500">${q.subLabels[0]}</span>
+                                    <input type="text" id="ans_${q.id}_0" placeholder="Jawaban pertama..." class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                                </div>
+                                <div>
+                                    <span class="text-xs font-bold text-slate-500">${q.subLabels[1]}</span>
+                                    <input type="text" id="ans_${q.id}_1" placeholder="Jawaban kedua..." class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-500">${q.subLabels[2]}</span>
+                                <textarea id="ans_${q.id}_2" rows="2" placeholder="Tuliskan penjelasan/perbandingannya..." class="w-full mt-1 p-3 rounded-xl border border-slate-300 text-sm"></textarea>
+                            </div>
+                        </div>`;
+                } else if (q.type === 'textarea') {
+                    inputHtml = `<textarea id="ans_${q.id}" rows="3" placeholder="Tuliskan langkah, evaluasi, atau soal cerita lengkap di sini..." class="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 outline-none"></textarea>`;
+                }
+
+                container.innerHTML += `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <label class="font-bold text-slate-800 block mb-3 text-sm sm:text-base">${q.label}</label>
+                        ${inputHtml}
+                        <div id="fb_${q.id}" class="hidden mt-3 text-xs font-semibold p-3 rounded-xl"></div>
+                    </div>
+                `;
+            });
+        }
+
+        function norm(str) {
+            return (str || '').toLowerCase()
+                .replace(/\./g, '')
+                .replace(/rp/g, '')
+                .replace(/\s+/g, '')
+                .replace(/−/g, '-')
+                .replace(/–/g, '-')
+                .replace(/\*/g, 'x')
+                .replace(/×/g, 'x');
+        }
+
+        function evaluateAndSave() {
+            const nama = document.getElementById('nama-siswa').value.trim();
+            const kelas = document.getElementById('kelas-siswa').value.trim();
+            const tanggal = document.getElementById('tanggal-siswa').value;
+            const kesimpulan = document.getElementById('kesimpulan-siswa').value.trim();
+
+            if (!nama || !kelas) {
+                showToast('⚠️ Lengkapi Nama Siswa/Kelompok dan Kelas terlebih dahulu!');
+                document.getElementById('nama-siswa').focus();
+                return;
+            }
+            if (!kesimpulan) {
+                showToast('⚠️ Lengkapi bagian Kesimpulan sebelum memeriksa & merekam jawaban!');
+                document.getElementById('kesimpulan-siswa').focus();
+                return;
+            }
+
+            const ctxData = LKPD_DATA[currentContext];
+            const lvlData = ctxData.levels[currentLevel];
+            const totalQ = lvlData.questions.length;
+            let correctCount = 0;
+            let answerSummary = [];
+
+            lvlData.questions.forEach((q, i) => {
+                let isCorrect = false;
+                let rawAns = '';
+
+                if (q.type === 'pair') {
+                    const a0 = document.getElementById(`ans_${q.id}_0`).value.trim();
+                    const a1 = document.getElementById(`ans_${q.id}_1`).value.trim();
+                    rawAns = `${a0} -> ${a1}`;
+                    isCorrect = q.ans[0].includes(norm(a0)) && q.ans[1].includes(norm(a1));
+                } else if (q.type === 'pair_reason') {
+                    const a0 = document.getElementById(`ans_${q.id}_0`).value.trim();
+                    const a1 = document.getElementById(`ans_${q.id}_1`).value.trim();
+                    rawAns = `${a0} (${a1})`;
+                    const n0 = norm(a0);
+                    const cModel = q.ans.some(valid => n0.includes(valid));
+                    const cReason = q.keywords.some(kw => norm(a1).includes(kw));
+                    isCorrect = cModel && cReason;
+                } else if (q.type === 'triple_with_reason') {
+                    const a0 = document.getElementById(`ans_${q.id}_0`).value.trim();
+                    const a1 = document.getElementById(`ans_${q.id}_1`).value.trim();
+                    const a2 = document.getElementById(`ans_${q.id}_2`).value.trim();
+                    rawAns = `[${a0}] & [${a1}] | Alasan: ${a2}`;
+                    const c0 = q.ans[0].some(v => norm(a0).includes(v));
+                    const c1 = q.ans[1].some(v => norm(a1).includes(v));
+                    const c2 = q.keywords.some(kw => norm(a2).includes(kw));
+                    isCorrect = c0 && c1 && c2;
+                } else if (q.type === 'textarea') {
+                    rawAns = document.getElementById(`ans_${q.id}`).value.trim();
+                    const n = norm(rawAns);
+                    isCorrect = q.keywords.some(kw => n.includes(norm(kw))) && rawAns.length >= 10;
+                }
+
+                if (isCorrect) correctCount++;
+                answerSummary.push(`No.${i + 1}: ${rawAns || '-'}`);
+
+                const fb = document.getElementById(`fb_${q.id}`);
+                fb.className = `mt-3 text-xs font-semibold p-3 rounded-xl ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+                fb.innerHTML = (isCorrect ? '✔ Tepat! ' : '✘ Perlu dicermati: ') + q.explain;
+            });
+
+            const finalScore = Math.round((correctCount / totalQ) * 100);
+            const ref1 = document.getElementById('ref-1').value.trim();
+            const ref2 = document.getElementById('ref-2').value.trim();
+            const ref3 = document.getElementById('ref-3').value.trim();
+
+            const record = {
+                Tanggal: tanggal || new Date().toISOString().slice(0, 10),
+                Nama_Kelompok: nama,
+                Kelas: kelas,
+                Konteks_LKPD: `${ctxData.code} - ${ctxData.shortName}`,
+                Jalur_Aktivitas: lvlData.label,
+                Jawaban_1: answerSummary[0] || '',
+                Jawaban_2: answerSummary[1] || '',
+                Jawaban_3: answerSummary[2] || '',
+                Refleksi_1: ref1,
+                Refleksi_2: ref2,
+                Refleksi_3: ref3,
+                Kesimpulan: kesimpulan,
+                Skor: finalScore,
+                Status: finalScore >= 75 ? 'Tuntas' : 'Perlu Bimbingan'
+            };
+
+            rekapRecords.push(record);
+            localStorage.setItem('elkpd_bulat_rekap', JSON.stringify(rekapRecords));
+
+            const webhookUrl = localStorage.getItem('elkpd_bulat_gsheet_url');
+            if (webhookUrl) {
+                fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(record)
+                }).catch(() => {});
+            }
+
+            const resBox = document.getElementById('result-box');
+            resBox.classList.remove('hidden');
+            document.getElementById('score-title').textContent = `Skor Evaluasi (${nama}): ${finalScore} / 100`;
+            document.getElementById('score-desc').textContent = finalScore >= 75
+                ? `Luar biasa! Jawaban ${ctxData.code} (${ctxData.shortName}) berhasil direkam ke Rekap Excel Guru.`
+                : `Jawaban telah direkam. Perhatikan pembahasan di atas dan diskusikan bersama temanmu!`;
+            resBox.scrollIntoView({ behavior: 'smooth' });
+            showToast(`✅ Skor ${finalScore}/100 berhasil direkam ke Rekap Excel Guru!`);
+        }
+
+        function resetWorksheet() {
+            document.getElementById('ref-1').value = '';
+            document.getElementById('ref-2').value = '';
+            document.getElementById('ref-3').value = '';
+            document.getElementById('kesimpulan-siswa').value = '';
+            document.getElementById('result-box').classList.add('hidden');
+            renderWorksheet();
+            showToast('🔄 Lembar kerja telah dibersihkan.');
+        }
+
+        // =========================================================================
+        // REKAP GURU & EKSPOR EXCEL (.XLSX)
+        // =========================================================================
+        function renderRekapTable() {
+            const tbody = document.getElementById('rekap-tbody');
+            document.getElementById('stat-total').textContent = rekapRecords.length;
+
+            if (rekapRecords.length === 0) {
+                document.getElementById('stat-avg').textContent = '0';
+                document.getElementById('stat-pass').textContent = '0';
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada data jawaban yang direkam.</td></tr>`;
+                return;
+            }
+
+            const totalScore = rekapRecords.reduce((acc, r) => acc + r.Skor, 0);
+            const passCount = rekapRecords.filter(r => r.Skor >= 75).length;
+
+            document.getElementById('stat-avg').textContent = Math.round(totalScore / rekapRecords.length);
+            document.getElementById('stat-pass').textContent = passCount;
+
+            tbody.innerHTML = rekapRecords.map((r, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3.5 font-bold text-slate-600">${idx + 1}</td>
+                    <td class="p-3.5 text-xs text-slate-500 whitespace-nowrap">${r.Tanggal}</td>
+                    <td class="p-3.5">
+                        <div class="font-bold text-slate-900">${r.Nama_Kelompok}</div>
+                        <div class="text-xs text-slate-500">${r.Kelas}</div>
+                    </td>
+                    <td class="p-3.5 font-semibold text-xs">${r.Konteks_LKPD}</td>
+                    <td class="p-3.5 text-xs"><span class="bg-slate-100 px-2 py-1 rounded font-bold">${r.Jalur_Aktivitas}</span></td>
+                    <td class="p-3.5 text-xs text-slate-600 max-w-xs">
+                        <div>${r.Jawaban_1}</div>
+                        <div>${r.Jawaban_2}</div>
+                        <div>${r.Jawaban_3}</div>
+                    </td>
+                    <td class="p-3.5 text-xs italic text-indigo-900 max-w-xs">"${r.Kesimpulan}"</td>
+                    <td class="p-3.5 text-center">
+                        <span class="px-2.5 py-1 rounded-full font-extrabold text-xs ${r.Skor >= 75 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${r.Skor}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportToExcel() {
+            if (rekapRecords.length === 0) {
+                showToast('⚠️ Belum ada data untuk diekspor ke Excel!');
+                return;
+            }
+            const worksheet = XLSX.utils.json_to_sheet(rekapRecords);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekap_Perkalian_Bulat');
+            XLSX.writeFile(workbook, `Rekap_ELKPD_Perkalian_Bulat_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('📥 File Excel (.xlsx) berhasil diunduh!');
+        }
+
+        function toggleWebhookModal() {
+            document.getElementById('webhook-panel').classList.toggle('hidden');
+        }
+
+        function saveWebhookUrl() {
+            const url = document.getElementById('gsheet-url').value.trim();
+            localStorage.setItem('elkpd_bulat_gsheet_url', url);
+            showToast('✅ URL Google Sheets berhasil disimpan!');
+        }
+
+        function clearRekapData() {
+            rekapRecords = [];
+            localStorage.removeItem('elkpd_bulat_rekap');
+            renderRekapTable();
+            showToast('🗑️ Semua data rekap lokal telah dikosongkan.');
+        }
+    </script>
+</body>
+</html>
